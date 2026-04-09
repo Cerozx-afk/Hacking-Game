@@ -1,0 +1,409 @@
+import tkinter as tk
+from tkinter import ttk
+import time
+import random
+
+class HackingGame:
+    def __init__(self, root):
+        self.root = root
+        self.root.title("Проникновение в систему: Логический взлом")
+        self.root.geometry("700x600")
+        self.root.resizable(False, False)
+        
+        # Настройка тёмной темы
+        self.setup_dark_theme()
+        
+        # Переменные игры
+        self.current_level = 1
+        self.score = 0
+        self.start_time = time.time()
+        self.hints_used = 0
+        
+        self.setup_ui()
+        self.show_start_screen()
+    
+    def setup_dark_theme(self):
+        """Настройка тёмной темы в стиле хакерского интерфейса"""
+        style = ttk.Style()
+        style.theme_use('clam')
+        
+        # Цвета тёмной темы
+        bg_color = '#1a1a1a'
+        fg_color = '#00ff00'  # Зелёный хакерский
+        accent_color = '#00cc66'
+        entry_bg = '#2a2a2a'
+        button_bg = '#006633'
+        
+        style.configure('TFrame', background=bg_color)
+        style.configure('TLabel', background=bg_color, foreground=fg_color, font=('Courier', 10))
+        style.configure('TButton', background=button_bg, foreground='white', font=('Courier', 9, 'bold'))
+        style.map('TButton', background=[('active', '#00994d')])
+        style.configure('TEntry', fieldbackground=entry_bg, foreground=fg_color)
+        
+        self.root.configure(bg=bg_color)
+    
+    def setup_ui(self):
+        # Основной фрейм
+        self.main_frame = ttk.Frame(self.root, padding="20")
+        self.main_frame.grid(row=0, column=0, sticky=(tk.W, tk.E, tk.N, tk.S))
+        
+        # Заголовок
+        self.title_label = ttk.Label(
+            self.main_frame,
+            text="",
+            font=("Courier", 16, "bold"),
+            wraplength=650,
+            foreground='#00ff00'
+        )
+        self.title_label.grid(row=0, column=0, pady=(0, 20))
+        
+        # Текст задания
+        self.question_label = tk.Text(
+            self.main_frame,
+            width=80,
+            height=15,
+            font=("Courier", 10),
+            bg='#2a2a2a',
+            fg='#00ff00',
+            wrap=tk.WORD,
+            padx=10,
+            pady=10
+        )
+        self.question_label.grid(row=1, column=0, pady=10)
+        
+        # Поле ввода
+        self.entry = ttk.Entry(self.main_frame, width=60, font=("Courier", 11))
+        self.entry.grid(row=2, column=0, pady=10)
+        self.entry.bind('<Return>', lambda e: self.check_answer())
+        
+        # Кнопка проверки
+        self.submit_button = ttk.Button(
+            self.main_frame,
+            text="Проверить ответ",
+            command=self.check_answer
+        )
+        self.submit_button.grid(row=3, column=0, pady=5)
+        
+        # Кнопка подсказки
+        self.hint_button = ttk.Button(
+            self.main_frame,
+            text="Подсказка (-1 очко)",
+            command=self.show_hint
+        )
+        self.hint_button.grid(row=4, column=0, pady=5)
+        
+        # Метка статуса
+        self.status_label = ttk.Label(
+            self.main_frame,
+            text="",
+            font=("Courier", 10),
+            foreground="blue"
+        )
+        self.status_label.grid(row=5, column=0, pady=10)
+        
+        # Информация о счёте и уровне
+        self.info_label = ttk.Label(
+            self.main_frame,
+            text="Уровень: 1/5 | Очки: 0/5 | Подсказки: 0",
+            font=("Courier", 9)
+        )
+        self.info_label.grid(row=6, column=0, pady=(10, 0))
+    
+    def show_start_screen(self):
+        """Экран начала игры"""
+        self.title_label.config(text="Добро пожаловать в игру!")
+        self.question_label.delete(1.0, tk.END)
+        start_text = (
+            "Ваша задача — с помощью логики восстановить данные\n"
+            "и проникнуть в систему.\n\n"
+            "Игра состоит из 5 уровней.\n\n"
+            "Используйте подсказки, но помните — каждая стоит 1 очко!\n\n"
+            "Нажмите 'Начать игру', чтобы приступить."
+        )
+        self.question_label.insert(tk.END, start_text)
+        self.entry.grid_remove()
+        self.submit_button.config(text="Начать игру", command=self.start_game)
+        self.hint_button.grid_remove()
+        self.status_label.config(text="")
+        self.info_label.config(text="Готовность к взлому...")
+    
+    def start_game(self):
+        """Запуск игры — переход к первому уровню"""
+        self.entry.grid()
+        self.submit_button.config(text="Проверить ответ", command=self.check_answer)
+        self.hint_button.grid()
+        self.load_level(1)
+    
+    def load_level(self, level):
+        """Загрузка уровня с задержкой для имитации анимации"""
+        self.current_level = level
+        self.entry.delete(0, tk.END)
+        self.status_label.config(text="")
+        self.update_info_label()
+        
+        if level == 1:
+            self.level_1()
+        elif level == 2:
+            self.level_2()
+        elif level == 3:
+            self.level_3()
+        elif level == 4:
+            self.level_4()
+        elif level == 5:
+            self.level_5()
+        else:
+            self.show_final_screen()
+    
+    def update_info_label(self):
+        """Обновление информации о счёте"""
+        self.info_label.config(
+            text=f"Уровень: {self.current_level}/5 | Очки: {self.score}/5 | Подсказки: {self.hints_used}"
+        )
+    
+    def level_1(self):
+        """Уровень 1: Восстановление IP-адреса"""
+        self.title_label.config(text="Уровень 1: Восстановление IP‑адреса")
+        self.question_label.delete(1.0, tk.END)
+        self.question_label.insert(tk.END,
+            "Вы нашли фрагменты IP‑адреса в логах:\n\n"
+            "• Фрагмент 1: 192.168\n"
+            "• Фрагмент 2: .1\n"
+            "• Фрагмент 3: .50\n\n"
+            "Восстановите полный IP‑адрес:"
+        )
+    
+    def level_2(self):
+        """Уровень 2: Восстановление пароля"""
+        self.title_label.config(text="Уровень 2: Восстановление пароля")
+        self.question_label.delete(1.0, tk.END)
+        self.question_label.insert(tk.END,
+            "Вы нашли подсказки к паролю:\n\n"
+            "• Длина пароля: 8 символов\n"
+            "• Первые 3 символа: Sec\n"
+            "• Последние 2 символа: t1\n"
+            "• В середине — число, являющееся квадратом 4\n\n"
+            "Восстановите пароль:"
+        )
+
+    def level_3(self):
+        """Уровень 3: Анализ логов"""
+        self.title_label.config(text="Уровень 3: Анализ логов")
+        logs = (
+            "[10:00] User admin logged in\n"
+            "[10:05] User guest logged in\n"
+            "[10:10] Failed login attempt for user admin\n"
+            "[10:15] Failed login attempt for user admin\n"
+            "[10:20] Failed login attempt for user admin"
+        )
+        self.question_label.delete(1.0, tk.END)
+        self.question_label.insert(tk.END,
+            f"{logs}\n\n"
+            "Какая активность выглядит подозрительной?\n"
+            "(Опишите своими словами)"
+        )
+
+    def level_4(self):
+        """Уровень 4: Сканирование портов"""
+        self.title_label.config(text="Уровень 4: Сканирование портов")
+        scan_results = (
+            "Сканирование портов для 192.168.1.50:\n\n"
+            "PORT     STATE    SERVICE\n"
+            "21/tcp   closed  ftp\n"
+            "22/tcp   open    ssh\n"
+            "23/tcp   filtered telnet\n"
+            "80/tcp   open    http\n"
+            "443/tcp  closed  https\n"
+            "3389/tcp filtered rdp\n\n"
+            "Обнаружены открытые порты: 22 (SSH), 80 (HTTP)\n"
+        )
+        self.question_label.delete(1.0, tk.END)
+        self.question_label.insert(tk.END,
+            f"{scan_results}\n"
+            "Какие порты представляют потенциальную угрозу?\n"
+            "Введите номера портов через запятую (например: 22, 80):"
+        )
+
+    def level_5(self):
+        """Уровень 5: Анализ сетевого трафика"""
+        self.title_label.config(text="Уровень 5: Анализ сетевого трафика")
+        traffic_data = (
+            "Захват сетевого трафика (Wireshark):\n\n"
+            "No.     Time        Source          Destination     Protocol Length Info\n"
+            "1       0.000000    192.168.1.100 192.168.1.50  TCP      74     54321 → 22 [SYN]\n"
+            "2       0.000123    192.168.1.50  192.168.1.100 TCP      74     22 → 54321 [SYN, ACK]\n"
+            "3       0.000245    192.168.1.100 192.168.1.50  TCP      66     54321 → 22 [ACK]\n"
+            "4       0.123456    192.168.1.100 192.168.1.50  SSH      118    Client: SSH-2.0-OpenSSH_8.2p1\n"
+            "5       0.234567    192.168.1.50  192.168.1.100 SSH      122    Server: SSH-2.0-OpenSSH_7.4\n"
+            "6       0.345678    192.168.1.100 192.168.1.50  SSH      256    Encrypted packet\n"
+            "7       1.234567    192.168.1.100 192.168.1.50  TCP      74     54322 → 80 [SYN]\n"
+            "8       1.234689    192.168.1.50  192.168.1.100 TCP      74     80 → 54322 [RST, ACK]\n\n"
+        )
+        self.question_label.delete(1.0, tk.END)
+        self.question_label.insert(tk.END,
+            f"{traffic_data}\n"
+            "Какой тип атаки происходит в данном трафике?\n"
+            "Подсказка: обратите внимание на пакеты 7–8."
+        )
+
+    def check_answer(self):
+        """Проверка ответа игрока"""
+        user_answer = self.entry.get().strip().lower()
+
+        if self.current_level == 1:
+            if user_answer == "192.168.1.50":
+                self.correct_answer("IP‑адрес восстановлен!")
+            else:
+                self.wrong_answer("Неверно. Правильный ответ: 192.168.1.50")
+
+        elif self.current_level == 2:
+            if user_answer == "sec16t1":
+                self.correct_answer("Пароль восстановлен!")
+            else:
+                self.wrong_answer("Неверно. Правильный ответ: Sec16t1")
+
+        elif self.current_level == 3:
+            if any(word in user_answer for word in ["failed", "неудачн", "admin", "попытки", "подозрительн"]):
+                self.correct_answer("Правильно! Серия неудачных попыток входа — это подозрительная активность.")
+            else:
+                self.wrong_answer("Неверно. Обратите внимание на неудачные попытки входа для пользователя admin.")
+
+        elif self.current_level == 4:
+            # Проверка для портов — принимаем разные варианты ввода
+            if ("22" in user_answer and "80" in user_answer) or \
+               ("22, 80" in user_answer) or ("80, 22" in user_answer):
+                self.correct_answer("Верно! Открытые порты 22 (SSH) и 80 (HTTP) могут быть использованы для атак.")
+            elif "22" in user_answer or "80" in user_answer:
+                self.correct_answer("Частично верно! Порт 22 (SSH) или 80 (HTTP) действительно представляют угрозу.")
+            else:
+                self.wrong_answer("Неверно. Обратите внимание на открытые порты: 22 (SSH) и 80 (HTTP).")
+
+        elif self.current_level == 5:
+            if "rst" in user_answer or "reset" in user_answer or "атака сброса" in user_answer or "rst attack" in user_answer:
+                self.correct_answer("Правильно! Это атака сброса TCP‑соединения (RST‑атака).")
+            else:
+                self.wrong_answer("Неверно. Посмотрите на пакеты 7–8: пакет RST указывает на атаку сброса соединения.")
+
+
+    def correct_answer(self, message):
+        """Обработка правильного ответа"""
+        self.score += 1
+        self.status_label.config(text=message, foreground='#00ff00')  # Зелёный цвет
+        self.root.after(1500, self.next_level)
+
+    def wrong_answer(self, message):
+        """Обработка неправильного ответа"""
+        self.status_label.config(text=message, foreground='red')
+
+    def next_level(self):
+        """Переход к следующему уровню"""
+        self.load_level(self.current_level + 1)
+
+    def show_hint(self):
+        """Показать подсказку (с уменьшением счёта)"""
+        if self.hints_used < 3:  # Ограничение на количество подсказок
+            self.hints_used += 1
+            self.score = max(0, self.score - 1)  # Не позволяем счёту уйти в минус
+            self.update_info_label()
+
+            # Подсказки для каждого уровня
+            if self.current_level == 1:
+                hint = "Подсказка: IP‑адрес состоит из 4 чисел от 0 до 255, разделённых точками."
+            elif self.current_level == 2:
+                hint = "Подсказка: квадрат числа 4 — это 16. Соберите пароль: Sec + 16 + t1."
+            elif self.current_level == 3:
+                hint = "Подсказка: обратите внимание на повторяющиеся неудачные попытки входа для одного пользователя."
+            elif self.current_level == 4:
+                hint = "Подсказка: открытые порты (open) могут быть использованы для атак. Особенно опасны SSH и HTTP."
+            elif self.current_level == 5:
+                hint = "Подсказка: пакет с флагом RST (Reset) указывает на принудительное прерывание соединения — это признак атаки."
+            else:
+                hint = "Подсказка недоступна для этого уровня."
+
+            self.status_label.config(text=hint, foreground='#ffff00')  # Жёлтый цвет
+        else:
+            self.status_label.config(text="Вы использовали все подсказки!", foreground='orange')
+
+    def show_final_screen(self):
+        """Финальный экран с результатами"""
+        time_taken = int(time.time() - self.start_time)
+
+        # Очищаем интерфейс
+        for widget in self.main_frame.winfo_children():
+            widget.grid_remove()
+
+        # Заголовок финала
+        if self.score == 5:
+            final_title = "Успех!"
+            title_color = '#00ff00'
+        elif self.score >= 3:
+            final_title = "Игра завершена"
+            title_color = '#ffff00'
+        else:
+            final_title = "Неудачная попытка"
+            title_color = 'red'
+
+        self.title_label.config(text=final_title, foreground=title_color)
+
+        # Текст финала
+        if self.score == 5:
+            final_text = (
+                f"Поздравляем! Вы успешно проникли в систему!\n\n"
+                f"Результат: {self.score}/5 уровней пройдено\n"
+                f"Время прохождения: {time_taken} секунд\n"
+                f"Использовано подсказок: {self.hints_used}\n\n"
+                "Вы продемонстрировали отличные навыки кибербезопасности!\n"
+                "Теперь вы готовы к реальным вызовам!"
+            )
+        elif self.score >= 3:
+            final_text = (
+                f"Хороший результат! Но есть куда расти.\n\n"
+                f"Результат: {self.score}/5 уровней пройдено\n"
+                f"Время прохождения: {time_taken} секунд\n"
+                f"Использовано подсказок: {self.hints_used}\n\n"
+                "Практика — ключ к успеху в кибербезопасности!"
+            )
+        else:
+            final_text = (
+                f"Попробуйте ещё раз. Практика — ключ к успеху!\n\n"
+                f"Результат: {self.score}/5 уровней пройдено\n"
+                f"Время прохождения: {time_taken} секунд\n"
+                f"Использовано подсказок: {self.hints_used}\n\n"
+                "Анализируйте данные внимательнее и изучайте основы кибербезопасности!"
+            )
+
+        self.question_label.delete(1.0, tk.END)
+        self.question_label.insert(tk.END, final_text)
+
+        # Кнопка перезапуска
+        self.restart_button = ttk.Button(
+            self.main_frame,
+            text="Играть снова",
+            command=self.restart_game
+        )
+        self.restart_button.grid(row=2, column=0, pady=20)
+
+    def restart_game(self):
+        """Перезапуск игры"""
+        # Убираем кнопку перезапуска
+        if hasattr(self, 'restart_button'):
+            self.restart_button.grid_remove()
+
+        # Восстанавливаем элементы интерфейса
+        self.entry.grid()
+        self.submit_button.grid()
+        self.hint_button.grid()
+
+        # Сбрасываем переменные
+        self.current_level = 1
+        self.score = 0
+        self.hints_used = 0
+        self.start_time = time.time()
+
+        # Возвращаемся к стартовому экрану
+        self.show_start_screen()
+
+# Запуск приложения
+if __name__ == "__main__":
+    root = tk.Tk()
+    app = HackingGame(root)
+    root.mainloop()
